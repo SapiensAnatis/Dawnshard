@@ -9,4 +9,7 @@ internal sealed class UpdateSettingsRequest
 
     [JsonRequired]
     public bool UseLegacyHelpers { get; set; }
+
+    [JsonRequired]
+    public bool UseBetaCoOpServer { get; set; }
 }

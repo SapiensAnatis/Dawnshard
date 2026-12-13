@@ -26,7 +26,7 @@ public class SettingsTests : WebTestFixture
 
         HttpResponseMessage resp = await this.Client.PutAsJsonAsync(
             "/api/settings",
-            new PlayerSettings() { DailyGifts = false },
+            new PlayerSettings() { DailyGifts = false, UseBetaCoOpServer = true },
             TestContext.Current.CancellationToken
         );
 
@@ -45,6 +45,8 @@ public class SettingsTests : WebTestFixture
 
         profile.Should().NotBeNull();
 
-        profile!.Settings.Should().BeEquivalentTo(new PlayerSettings() { DailyGifts = false });
+        profile!
+            .Settings.Should()
+            .BeEquivalentTo(new PlayerSettings() { DailyGifts = false, UseBetaCoOpServer = true });
     }
 }

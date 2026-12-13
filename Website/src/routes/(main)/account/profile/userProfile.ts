@@ -12,7 +12,8 @@ export const userProfileSchema = z.object({
     .transform((val) => new Date(val)),
   settings: z.object({
     dailyGifts: z.boolean(),
-    useLegacyHelpers: z.boolean()
+    useLegacyHelpers: z.boolean(),
+    useBetaCoOpServer: z.boolean()
   })
 });
 
