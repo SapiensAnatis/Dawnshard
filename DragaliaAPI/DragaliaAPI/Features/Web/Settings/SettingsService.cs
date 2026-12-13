@@ -34,8 +34,6 @@ internal sealed partial class SettingsService(
 
     public async Task SetSettings(PlayerSettings settings, CancellationToken cancellationToken)
     {
-        cache.Remove(this.GetCacheKey());
-
         await using IDbContextTransaction transaction =
             await apiContext.Database.BeginTransactionAsync(cancellationToken);
 
@@ -48,6 +46,8 @@ internal sealed partial class SettingsService(
         await apiContext.SaveChangesAsync(cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
+
+        cache.Remove(this.GetCacheKey());
     }
 
     private string GetCacheKey() => $"{playerIdentityService.ViewerId}:settings";
