@@ -1,27 +1,53 @@
-﻿using DragaliaAPI.Photon.Shared.Models;
+﻿using DragaliaAPI.Database.Entities.Owned;
+using DragaliaAPI.Features.Web.Settings;
+using DragaliaAPI.Photon.Shared.Models;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace DragaliaAPI.Features.CoOp;
 
-public class PhotonStateApi : IPhotonStateApi
+internal sealed class PhotonStateApi : IPhotonStateApi
 {
+    public const string ClientName = "PhotonStateManager";
+    public const string BetaClientName = "PhotonStateManagerBeta";
+
     private const string GameListEndpoint = "Get/GameList";
     private const string ByIdEndpoint = "Get/ById";
     private const string ByViewerIdEndpoint = "Get/ByViewerId";
     private const string IsHostEndpoint = "Get/IsHost";
 
-    private readonly HttpClient client;
+    private readonly IHttpClientFactory httpClientFactory;
+    private readonly SettingsService settingsService;
 
     private readonly Dictionary<long, ApiGame> cachedGames = new();
 
-    public PhotonStateApi(HttpClient client)
+    private HttpClient? resolvedClient;
+
+    public PhotonStateApi(IHttpClientFactory httpClientFactory, SettingsService settingsService)
     {
-        this.client = client;
+        this.httpClientFactory = httpClientFactory;
+        this.settingsService = settingsService;
+    }
+
+    private async Task<HttpClient> GetClient()
+    {
+        if (this.resolvedClient is not null)
+        {
+            return this.resolvedClient;
+        }
+
+        PlayerSettings settings = await this.settingsService.GetSettings(CancellationToken.None);
+
+        this.resolvedClient = this.httpClientFactory.CreateClient(
+            settings.UseBetaCoOpServer ? BetaClientName : ClientName
+        );
+
+        return this.resolvedClient;
     }
 
     public async Task<IEnumerable<ApiGame>> GetAllGames()
     {
-        HttpResponseMessage response = await this.client.GetAsync(
+        HttpClient client = await this.GetClient();
+        HttpResponseMessage response = await client.GetAsync(
             new Uri(GameListEndpoint, UriKind.Relative)
         );
 
@@ -39,7 +65,8 @@ public class PhotonStateApi : IPhotonStateApi
             UriKind.Relative
         );
 
-        HttpResponseMessage response = await this.client.GetAsync(requestUri);
+        HttpClient client = await this.GetClient();
+        HttpResponseMessage response = await client.GetAsync(requestUri);
 
         response.EnsureSuccessStatusCode();
 
@@ -51,7 +78,8 @@ public class PhotonStateApi : IPhotonStateApi
     {
         Uri endpoint = new($"{ByIdEndpoint}/{id}", UriKind.Relative);
 
-        HttpResponseMessage response = await this.client.GetAsync(endpoint);
+        HttpClient client = await this.GetClient();
+        HttpResponseMessage response = await client.GetAsync(endpoint);
 
         try
         {
@@ -69,7 +97,8 @@ public class PhotonStateApi : IPhotonStateApi
     {
         Uri endpoint = new($"{IsHostEndpoint}/{viewerId}", UriKind.Relative);
 
-        HttpResponseMessage response = await this.client.GetAsync(endpoint);
+        HttpClient client = await this.GetClient();
+        HttpResponseMessage response = await client.GetAsync(endpoint);
 
         response.EnsureSuccessStatusCode();
 
@@ -84,7 +113,8 @@ public class PhotonStateApi : IPhotonStateApi
         }
 
         Uri endpoint = new($"{ByViewerIdEndpoint}/{viewerId}", UriKind.Relative);
-        HttpResponseMessage response = await this.client.GetAsync(endpoint);
+        HttpClient client = await this.GetClient();
+        HttpResponseMessage response = await client.GetAsync(endpoint);
 
         try
         {

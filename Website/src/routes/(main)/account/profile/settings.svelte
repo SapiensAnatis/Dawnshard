@@ -105,6 +105,13 @@
             id="use-legacy-helpers"
             bind:checked={localSettings.useLegacyHelpers} />
         </div>
+        <div class="settings-container">
+          <Label for="use-beta-coop-server">Use beta co-op server</Label>
+          <Switch
+            name="useBetaCoOpServer"
+            id="use-beta-coop-server"
+            bind:checked={localSettings.useBetaCoOpServer} />
+        </div>
       </div>
     </form>
   </Card.Content>

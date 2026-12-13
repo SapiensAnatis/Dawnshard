@@ -18,4 +18,13 @@ public class PlayerSettings
     /// plus an assortment of random players.
     /// </remarks>
     public bool UseLegacyHelpers { get; init; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the player would like to use the beta co-op server.
+    /// </summary>
+    /// <remarks>
+    /// Temporary setting for testing a new co-op server implementation. Changes the Photon server and state manager
+    /// URLs used for this player.
+    /// </remarks>
+    public bool UseBetaCoOpServer { get; init; }
 }

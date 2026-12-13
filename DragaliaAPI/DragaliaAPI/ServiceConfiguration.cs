@@ -144,16 +144,29 @@ public static class ServiceConfiguration
             }
         );
 
-        services.AddHttpClient<IPhotonStateApi, PhotonStateApi>(
+        services.AddHttpClient(
+            PhotonStateApi.ClientName,
             (sp, client) =>
             {
                 IOptionsMonitor<PhotonOptions> options = sp.GetRequiredService<
                     IOptionsMonitor<PhotonOptions>
                 >();
 
-                client.BaseAddress = new(options.CurrentValue.StateManagerUrl);
+                client.BaseAddress = new(options.CurrentValue.GetStateManagerUrl(useBeta: false));
             }
         );
+        services.AddHttpClient(
+            PhotonStateApi.BetaClientName,
+            (sp, client) =>
+            {
+                IOptionsMonitor<PhotonOptions> options = sp.GetRequiredService<
+                    IOptionsMonitor<PhotonOptions>
+                >();
+
+                client.BaseAddress = new(options.CurrentValue.GetStateManagerUrl(useBeta: true));
+            }
+        );
+        services.AddScoped<IPhotonStateApi, PhotonStateApi>();
         services.AddScoped<IMatchingService, MatchingService>();
 
         services

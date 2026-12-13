@@ -11,7 +11,11 @@ export const handleUser: HttpResponseResolver = () => {
 };
 
 export const handleUserProfile: HttpResponseResolver = () => {
-  const settings: UserProfile['settings'] = { dailyGifts: true, useLegacyHelpers: false };
+  const settings: UserProfile['settings'] = {
+    dailyGifts: true,
+    useLegacyHelpers: false,
+    useBetaCoOpServer: false
+  };
 
   return HttpResponse.json({
     lastSaveImportTime: '2024-06-29T11:57:40Z',

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using DragaliaAPI.Database;
 using DragaliaAPI.Database.Entities;
+using DragaliaAPI.Database.Entities.Owned;
 using DragaliaAPI.Features.Fort;
 using DragaliaAPI.Features.Missions;
 using DragaliaAPI.Features.Player;
@@ -8,6 +9,7 @@ using DragaliaAPI.Features.Present;
 using DragaliaAPI.Features.Shared.Options;
 using DragaliaAPI.Features.Summoning;
 using DragaliaAPI.Features.Trade;
+using DragaliaAPI.Features.Web.Settings;
 using DragaliaAPI.Models.Generated;
 using DragaliaAPI.Shared.Definitions.Enums;
 using DragaliaAPI.Shared.PlayerDetails;
@@ -17,7 +19,7 @@ using Riok.Mapperly.Abstractions;
 
 namespace DragaliaAPI.Features.Login.Savefile;
 
-public partial class LoadService(
+internal partial class LoadService(
     ApiContext apiContext,
     IBonusService bonusService,
     IOptionsMonitor<PhotonOptions> photonOptions,
@@ -28,6 +30,7 @@ public partial class LoadService(
     TimeProvider timeProvider,
     IPlayerIdentityService playerIdentityService,
     SummonService summonService,
+    SettingsService settingsService,
     ILogger<LoadService> logger
 ) : ILoadService
 {
@@ -55,6 +58,8 @@ public partial class LoadService(
             .FirstAsync(cancellationToken);
 
         Log.MsLoadQueryComplete(logger, stopwatch.ElapsedMilliseconds);
+
+        PlayerSettings settings = await settingsService.GetSettings(cancellationToken);
         // TODO/NOTE: special shop purchase list is not set here. maybe change once that fully works?
         // csharpier-ignore-start
         LoadIndexResponse data =
@@ -109,7 +114,7 @@ public partial class LoadService(
                 QuestEntryConditionList = await missionService.GetEntryConditions(),
                 MultiServer = new()
                 {
-                    Host = photonOptions.CurrentValue.ServerUrl,
+                    Host = photonOptions.CurrentValue.GetServerUrl(settings.UseBetaCoOpServer),
                     AppId = string.Empty
                 },
                 ServerTime = timeProvider.GetUtcNow(),
