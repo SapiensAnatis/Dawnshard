@@ -32,7 +32,7 @@ public class LoadIndexTest : TestFixture
             cancellationToken: TestContext.Current.CancellationToken
         );
 
-        resp.Data.MultiServer.Host.Should().Be(options.ServerUrl);
+        resp.Data.MultiServer!.Host.Should().Be(options.ServerUrl);
     }
 
     [Fact]
@@ -55,6 +55,6 @@ public class LoadIndexTest : TestFixture
             cancellationToken: TestContext.Current.CancellationToken
         );
 
-        resp.Data.MultiServer.Host.Should().Be(options.BetaServerUrl);
+        resp.Data.MultiServer!.Host.Should().Be(options.BetaServerUrl);
     }
 }
